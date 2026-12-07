@@ -1,0 +1,41 @@
+name: Check tickets
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"     # каждые 5 минут 
+  workflow_dispatch:           # кнопка "Run workflow" для ручной проверки
+
+permissions:
+  contents: write              # чтобы сохранять state.json
+
+concurrency:
+  group: check-tickets
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install httpx beautifulsoup4
+
+      - name: Check page
+        run: python check.py
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          WATCH_URLS: https://www.ebilet.pl/muzyka/festiwale/mystic-festival
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+
+      - name: Save state
+        run: |
+          git config user.name "ticket-bot"
+          git config user.email "ticket-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "update ticket state" && git push)
