@@ -11,8 +11,8 @@ from pathlib import Path
 import httpx
 from bs4 import BeautifulSoup
 
-BOT_TOKEN = os.environ["BOT_TOKEN"]
-CHAT_ID = os.environ["CHAT_ID"]
+BOT_TOKEN = os.environ["8912862507:AAGp9ou2rTR2s_3i87QyV2Ga5yqmJ-mPloo"]
+CHAT_ID = os.environ["457659499"]
 URLS = [u for u in re.split(r"[\s,]+", os.getenv("WATCH_URLS", "")) if u]
 MANUAL = os.getenv("MANUAL") == "true"          # запуск кнопкой Run workflow
 ALERT_REPEAT = int(os.getenv("ALERT_REPEAT", "3"))
